@@ -126,7 +126,7 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 {
 const load=document.getElementById('load'),fill=document.getElementById('fill'),note=document.getElementById('note');
 const fail=text=>{load.hidden=false;load.style.display='flex';note.textContent=text;};
-const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2149620,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":3593028,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const total=(config.fileSizes||{})['index.wasm']||32000000;
 const missing=Engine.getMissingFeatures({threads:false});
 for(const name of['touchmove','gesturestart','contextmenu','dblclick'])document.addEventListener(name,e=>e.preventDefault(),{passive:false});
