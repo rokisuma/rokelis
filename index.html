@@ -40,7 +40,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#08080c;color:#e6ddcc;
 const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 window.gameArgs=()=>{
 const s=getComputedStyle(document.getElementById('edges')),k=window.devicePixelRatio||1;
-return ['--','--edges='+Math.round(parseFloat(s.paddingTop)*k)+','+Math.round(parseFloat(s.paddingBottom)*k)];
+// Since iOS 26 the system blurs a band below the clock in every Home Screen app. Nothing to read may be there.
+const blur=standalone&&navigator.standalone!==undefined&&CSS.supports('animation-timeline: scroll()')?28:0;
+return ['--','--edges='+Math.round((parseFloat(s.paddingTop)+blur)*k)+','+Math.round(parseFloat(s.paddingBottom)*k)];
 };
 if(!standalone&&/iPhone|iPad|iPod/.test(navigator.userAgent)){
 const hint=document.createElement('p');hint.id='hint';hint.textContent='For full screen: tap Share, then Add to Home Screen';document.getElementById('load').append(hint);
@@ -48,9 +50,14 @@ const hint=document.createElement('p');hint.id='hint';hint.textContent='For full
 // The helper keeps the files on the phone, so the game opens without internet the next time.
 if('serviceWorker' in navigator&&isSecureContext){
 const sw=navigator.serviceWorker,wait=ms=>new Promise(r=>setTimeout(r,ms));
-const control=sw.controller?Promise.resolve():new Promise(r=>sw.addEventListener('controllerchange',r,{once:true}));
-sw.register('sw.js').then(r=>r.update()).catch(()=>{});
-window.gameReady=Promise.race([control,wait(2500)]);
+const taken=new Promise(r=>sw.addEventListener('controllerchange',r,{once:true}));
+const helper=sw.register('sw.js');
+let begun=false;
+// The first time the helper has to be ready before the big files are loaded.
+// Later a new version is looked for first, but the game never waits long for the network.
+const look=sw.controller?helper.then(r=>r.update()).then(r=>r.installing||r.waiting?taken.then(()=>{if(!begun){location.reload();return new Promise(()=>{});}}):0).catch(()=>{}):taken;
+window.gameReady=Promise.race([look,wait(2500)]).then(()=>{begun=true;});
+helper.catch(()=>{});
 addEventListener('load',()=>wait(15000).then(()=>sw.ready).then(r=>r.active&&r.active.postMessage('fill')));
 }
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
@@ -62,7 +69,7 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 {
 const load=document.getElementById('load'),fill=document.getElementById('fill'),note=document.getElementById('note');
 const fail=text=>{load.hidden=false;load.style.display='flex';note.textContent=text;};
-const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1271572,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1279732,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const total=(config.fileSizes||{})['index.wasm']||32000000;
 const missing=Engine.getMissingFeatures({threads:false});
 for(const name of['touchmove','gesturestart','contextmenu','dblclick'])document.addEventListener(name,e=>e.preventDefault(),{passive:false});

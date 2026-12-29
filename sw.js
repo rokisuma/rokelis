@@ -1,11 +1,11 @@
 // Keeps every file of the game on the device. A file is downloaded again only when it has changed.
 const FILES = {
-  "index.html": "caba14c975f4",
+  "index.html": "68420e46ca4e",
   "index.js": "c430d0e8fbfd",
   "index.wasm": "ff9a6dd12862",
   "index.audio.worklet.js": "5b476a9c9ce6",
   "index.audio.position.worklet.js": "9563a71ccf01",
-  "game.json": "91d06c54583b",
+  "game.json": "5c71837d5202",
   "manifest.json": "87f85d3c1588",
   "icon-180.png": "74f3352f4520",
   "icon-192.png": "b1b0cc072b0e",
@@ -37,5 +37,9 @@ self.addEventListener('fetch', event => {
   if (name in FILES) event.respondWith(get(name));
 });
 self.addEventListener('message', event => {
-  if (event.data === 'fill') event.waitUntil((async () => { for (const name in FILES) await get(name).catch(() => {}); })());
+  // Only what is missing is touched: opening the big files for nothing would hold back the next update.
+  if (event.data === 'fill') event.waitUntil((async () => {
+    const store = await caches.open(STORE), have = new Set((await store.keys()).map(kept => kept.url));
+    for (const name in FILES) if (!have.has(key(name))) await get(name).then(fresh => fresh.arrayBuffer()).catch(() => {});
+  })());
 });
