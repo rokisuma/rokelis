@@ -22,6 +22,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#08080c;color:#e6ddcc;
 #backup textarea{width:100%;height:76px;padding:8px;border:1px solid #55504a;background:#08080c;color:#b9c6e6;font:16px/1.3 ui-monospace,monospace;resize:none;word-break:break-all;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 #backup .row{display:flex;gap:10px}
 #backup button{flex:1;min-height:46px;border:2px solid #6b6b78;background:#22232f;color:#e6ddcc;font:17px Georgia,serif;touch-action:manipulation}
+#backup button.red{border-color:#c4503f;background:#4a1712;color:#ffc9bd}
 #backup button.gold{border-color:#d19e4d;background:#5c3317;color:#ffe0a0}
 #backup button:focus-visible,#backup textarea:focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
 #backup button:disabled{opacity:.45}
@@ -55,21 +56,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:#08080c;color:#e6ddcc;
 <textarea id="theirs" aria-label="A code to load" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
 <p id="says" role="status"></p>
 <div class="row"><button type="button" id="use" disabled>Use this code</button><button type="button" id="close">Close</button></div>
+<hr>
+<div class="row"><button type="button" id="zero">Start from zero</button></div>
 </form></div>
 <script>
 {
 // Copying and pasting on a phone needs real buttons, so this one window belongs to the page and not to the game.
-const $=id=>document.getElementById(id),box=$('backup'),mine=$('mine'),theirs=$('theirs'),says=$('says'),use=$('use');
-let call=null,now='',sure=false;
+const $=id=>document.getElementById(id),box=$('backup'),mine=$('mine'),theirs=$('theirs'),says=$('says'),use=$('use'),zero=$('zero');
+let call=null,now='',sure=false,erase=false;
 const say=(text,bad)=>{says.textContent=text;says.style.setProperty('color',bad?'#ff9a86':'#9fdc7a','important');};
-const reset=()=>{sure=false;use.className='';use.textContent='Use this code';use.disabled=!theirs.value.trim();};
+const reset=()=>{sure=false;use.className='';use.textContent='Use this code';use.disabled=!theirs.value.trim();erase=false;zero.className='';zero.textContent='Start from zero';};
 const close=()=>{box.style.display='none';theirs.value='';document.activeElement&&document.activeElement.blur();document.getElementById('canvas').focus();};
 for(const name of['touchmove','contextmenu','dblclick','touchstart','touchend','keydown','keyup'])box.addEventListener(name,e=>e.stopPropagation());
 window.backup={
 open(code,about,callback){call=callback;now=about;mine.value=code;theirs.value='';say('');reset();$('share').style.display=navigator.share?'':'none';box.style.display='flex';},
 answer(about){
 if(!about){say('This is not a whole code. Copy all of it and try again.',true);reset();return;}
-sure=true;use.className='gold';use.textContent='Replace';say('The code: '+about+'. It replaces what you have now: '+now+'.');
+reset();sure=true;use.className='gold';use.textContent='Replace';say('The code: '+about+'. It replaces what you have now: '+now+'.');
 }};
 $('copy').onclick=()=>{
 const old=()=>{mine.focus();mine.setSelectionRange(0,mine.value.length);return document.execCommand('copy');};
@@ -78,6 +81,12 @@ const old=()=>{mine.focus();mine.setSelectionRange(0,mine.value.length);return d
 $('share').onclick=()=>navigator.share({text:mine.value}).catch(()=>{});
 theirs.oninput=()=>{say('');reset();};
 use.onclick=()=>{if(!call)return;if(sure){call('load',theirs.value);close();}else call('check',theirs.value);};
+zero.onclick=()=>{
+if(!call)return;
+if(erase){call('zero','');close();return;}
+reset();erase=true;zero.className='red';zero.textContent='Erase everything';
+say('This erases all you have: '+now+'. Only a code that you copied can bring it back.',true);
+};
 $('close').onclick=close;
 }
 </script>
@@ -117,7 +126,7 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 {
 const load=document.getElementById('load'),fill=document.getElementById('fill'),note=document.getElementById('note');
 const fail=text=>{load.hidden=false;load.style.display='flex';note.textContent=text;};
-const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2148692,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const config={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2149108,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const total=(config.fileSizes||{})['index.wasm']||32000000;
 const missing=Engine.getMissingFeatures({threads:false});
 for(const name of['touchmove','gesturestart','contextmenu','dblclick'])document.addEventListener(name,e=>e.preventDefault(),{passive:false});
