@@ -1,11 +1,11 @@
 // Keeps every file of the game on the device. A file is downloaded again only when it has changed.
 const FILES = {
-  "index.html": "6196c030428f",
+  "index.html": "2658c6d50d5b",
   "index.js": "c430d0e8fbfd",
   "index.wasm": "ff9a6dd12862",
   "index.audio.worklet.js": "5b476a9c9ce6",
   "index.audio.position.worklet.js": "9563a71ccf01",
-  "game.json": "60c090632015",
+  "game.json": "90d1b1dcc5fc",
   "manifest.json": "a4c341ee5040",
   "icon-180.png": "f9138fc32b99",
   "icon-192.png": "00da5180b1b7",
